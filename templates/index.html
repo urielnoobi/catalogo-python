@@ -228,7 +228,6 @@
       padding: 40px 0;
     }
 
-    /* Modal */
     .modal-fondo {
       position: fixed;
       inset: 0;
@@ -321,7 +320,7 @@
     <h1>TechStock</h1>
     <p>Accesorios electrónicos disponibles</p>
     <div class="buscador">
-      <input id="busqueda" type="search" placeholder="Buscar producto, marca o categoría...">
+      <input id="busqueda" type="search" placeholder="Buscar producto, código, marca o categoría...">
       <span>⌕</span>
     </div>
   </header>
@@ -337,7 +336,12 @@
       {% if destacados %}
         <div class="grid" id="grid-destacados">
           {% for producto in destacados %}
-            <article class="card" data-nombre="{{ producto.nombre|lower }}" data-marca="{{ producto.marca|default('', true)|lower }}" data-categoria="{{ producto.categoria|default('', true)|lower }}">
+            <article class="card"
+              data-nombre="{{ producto.nombre|default('', true)|lower }}"
+              data-codigo="{{ producto.codigo|default('', true)|lower }}"
+              data-marca="{{ producto.marca|default('', true)|lower }}"
+              data-categoria="{{ producto.categoria|default('', true)|lower }}"
+              data-descripcion="{{ producto.descripcion|default('', true)|lower }}">
               <div class="card-top">{{ producto.nombre[:1]|upper }}</div>
               <div class="card-body">
                 <h3>{{ producto.nombre }}</h3>
@@ -389,7 +393,12 @@
           <h3>{{ categoria }}</h3>
           <div class="grid">
             {% for producto in productos_categoria %}
-              <article class="card" data-nombre="{{ producto.nombre|lower }}" data-marca="{{ producto.marca|default('', true)|lower }}" data-categoria="{{ producto.categoria|default('', true)|lower }}">
+              <article class="card"
+                data-nombre="{{ producto.nombre|default('', true)|lower }}"
+                data-codigo="{{ producto.codigo|default('', true)|lower }}"
+                data-marca="{{ producto.marca|default('', true)|lower }}"
+                data-categoria="{{ producto.categoria|default('', true)|lower }}"
+                data-descripcion="{{ producto.descripcion|default('', true)|lower }}">
                 <div class="card-top">{{ producto.nombre[:1]|upper }}</div>
                 <div class="card-body">
                   <h3>{{ producto.nombre }}</h3>
@@ -421,7 +430,6 @@
     TechStock · Catálogo de accesorios electrónicos
   </footer>
 
-  <!-- Modal -->
   <div class="modal-fondo" id="modal-fondo" onclick="cerrarModal(event)">
     <div class="modal" onclick="event.stopPropagation()">
       <button class="cerrar" onclick="cerrarModal()">×</button>
@@ -439,6 +447,15 @@
 
   <script>
     const PRODUCTOS = {{ productos_js|tojson }};
+
+    function normalizar(texto) {
+      return (texto || "")
+        .toString()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
 
     function abrirModal(id) {
       const producto = PRODUCTOS.find(p => p.id === id);
@@ -473,16 +490,25 @@
     }
 
     document.getElementById("busqueda").addEventListener("input", function () {
-      const texto = this.value.toLowerCase().trim();
+      const texto = normalizar(this.value);
 
       document.querySelectorAll(".card").forEach(card => {
-        const contenido = (
+        const contenido = normalizar(
           card.dataset.nombre + " " +
+          card.dataset.codigo + " " +
           card.dataset.marca + " " +
-          card.dataset.categoria
-        ).toLowerCase();
+          card.dataset.categoria + " " +
+          card.dataset.descripcion
+        );
 
         card.style.display = contenido.includes(texto) ? "flex" : "none";
+      });
+
+      document.querySelectorAll(".categoria-bloque").forEach(bloque => {
+        const visibles = Array.from(bloque.querySelectorAll(".card"))
+          .some(card => card.style.display !== "none");
+
+        bloque.style.display = visibles ? "block" : "none";
       });
     });
   </script>
