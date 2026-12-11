@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStock | Catálogo</title>
+  <style>
+    :root {
+      --verde: #0f766e;
+      --verde-oscuro: #115e59;
+      --ambar: #f59e0b;
+      --fondo: #f6f8f9;
+      --texto: #1f2933;
+      --gris: #64748b;
+      --blanco: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--verde-oscuro), var(--verde));
+      color: white;
+      padding: 48px 20px 64px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 42px;
+      letter-spacing: -1px;
+    }
+
+    header p {
+      margin: 10px 0 24px;
+      opacity: 0.9;
+      font-size: 17px;
+    }
+
+    .buscador {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      background: white;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .buscador input {
+      flex: 1;
+      border: none;
+      padding: 14px 20px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .buscador span {
+      display: grid;
+      place-items: center;
+      padding: 0 18px;
+      color: var(--verde);
+      font-size: 18px;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: -28px auto 60px;
+      padding: 0 18px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .titulo-seccion {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .titulo-seccion h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .titulo-seccion small {
+      color: var(--gris);
+    }
+
+    .categorias {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .categoria {
+      border: 1px solid #dbe4e8;
+      background: #f8fafb;
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .categoria:hover,
+    .categoria.activa {
+      background: var(--verde);
+      border-color: var(--verde);
+      color: white;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e6edf0;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .card-top {
+      height: 110px;
+      background: linear-gradient(135deg, #ccfbf1, #fef3c7);
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--verde-oscuro);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-body h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .marca {
+      color: var(--gris);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .precio {
+      font-size: 21px;
+      font-weight: 800;
+      margin: auto 0 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .disponible { background: #d1fae5; color: #047857; }
+    .pocas { background: #fef3c7; color: #b45309; }
+    .agotado { background: #fee2e2; color: #b91c1c; }
+
+    .btn-inspeccionar {
+      margin-top: 12px;
+      width: 100%;
+      border: none;
+      background: var(--verde);
+      color: white;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-inspeccionar:hover {
+      background: var(--verde-oscuro);
+    }
+
+    .categoria-bloque {
+      margin-bottom: 32px;
+    }
+
+    .categoria-bloque h3 {
+      font-size: 18px;
+      margin: 0 0 12px;
+      padding-left: 10px;
+      border-left: 4px solid var(--ambar);
+    }
+
+    .vacio {
+      text-align: center;
+      color: var(--gris);
+      padding: 40px 0;
+    }
+
+    /* Modal */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-fondo.abierto {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      width: min(520px, 100%);
+      border-radius: 18px;
+      padding: 26px;
+      position: relative;
+      animation: aparecer 0.2s ease;
+    }
+
+    @keyframes aparecer {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .cerrar {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      border: none;
+      background: #f1f5f9;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .modal h2 {
+      margin: 0 0 4px;
+      padding-right: 30px;
+    }
+
+    .modal .codigo {
+      color: var(--gris);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .modal .fila {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef2f5;
+      font-size: 14px;
+    }
+
+    .modal .fila strong {
+      color: var(--gris);
+      font-weight: 600;
+    }
+
+    .modal .descripcion {
+      margin-top: 16px;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      padding: 30px 16px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 32px; }
+      .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>TechStock</h1>
+    <p>Accesorios electrónicos disponibles</p>
+    <div class="buscador">
+      <input id="busqueda" type="search" placeholder="Buscar producto, marca o categoría...">
+      <span>⌕</span>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="panel">
+      <div class="titulo-seccion">
+        <h2>Destacados de la semana</h2>
+        <small>Lo más reciente del catálogo</small>
+      </div>
+
+      {% if destacados %}
+        <div class="grid" id="grid-destacados">
+          {% for producto in destacados %}
+            <article class="card" data-nombre="{{ producto.nombre|lower }}" data-marca="{{ producto.marca|default('', true)|lower }}" data-categoria="{{ producto.categoria|default('', true)|lower }}">
+              <div class="card-top">{{ producto.nombre[:1]|upper }}</div>
+              <div class="card-body">
+                <h3>{{ producto.nombre }}</h3>
+                <div class="marca">{{ producto.marca }} · {{ producto.categoria }}</div>
+                <div class="precio">${{ "%.2f"|format(producto.precio or 0) }}</div>
+
+                {% if producto.disponibilidad == "disponible" %}
+                  <span class="badge disponible">Disponible</span>
+                {% elif producto.disponibilidad == "pocas" %}
+                  <span class="badge pocas">Pocas piezas</span>
+                {% else %}
+                  <span class="badge agotado">Agotado</span>
+                {% endif %}
+
+                <button class="btn-inspeccionar" onclick="abrirModal('{{ producto.id }}')">
+                  Inspeccionar
+                </button>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="vacio">Todavía no hay productos publicados.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="titulo-seccion">
+        <h2>Categorías</h2>
+        <small>{{ categorias|length }} disponibles</small>
+      </div>
+      <div class="categorias">
+        <button class="categoria activa" onclick="filtrarCategoria('', this)">Todas</button>
+        {% for categoria in categorias %}
+          <button class="categoria" onclick="filtrarCategoria('{{ categoria|lower }}', this)">
+            {{ categoria }}
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel" id="seccion-categorias">
+      <div class="titulo-seccion">
+        <h2>Catálogo por categoría</h2>
+      </div>
+
+      {% for categoria, productos_categoria in por_categoria.items() %}
+        <div class="categoria-bloque" data-categoria="{{ categoria|lower }}">
+          <h3>{{ categoria }}</h3>
+          <div class="grid">
+            {% for producto in productos_categoria %}
+              <article class="card" data-nombre="{{ producto.nombre|lower }}" data-marca="{{ producto.marca|default('', true)|lower }}" data-categoria="{{ producto.categoria|default('', true)|lower }}">
+                <div class="card-top">{{ producto.nombre[:1]|upper }}</div>
+                <div class="card-body">
+                  <h3>{{ producto.nombre }}</h3>
+                  <div class="marca">{{ producto.marca }} · {{ producto.categoria }}</div>
+                  <div class="precio">${{ "%.2f"|format(producto.precio or 0) }}</div>
+
+                  {% if producto.disponibilidad == "disponible" %}
+                    <span class="badge disponible">Disponible</span>
+                  {% elif producto.disponibilidad == "pocas" %}
+                    <span class="badge pocas">Pocas piezas</span>
+                  {% else %}
+                    <span class="badge agotado">Agotado</span>
+                  {% endif %}
+
+                  <button class="btn-inspeccionar" onclick="abrirModal('{{ producto.id }}')">
+                    Inspeccionar
+                  </button>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+
+  </main>
+
+  <footer>
+    TechStock · Catálogo de accesorios electrónicos
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-fondo" id="modal-fondo" onclick="cerrarModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="cerrar" onclick="cerrarModal()">×</button>
+      <h2 id="modal-nombre"></h2>
+      <div class="codigo" id="modal-codigo"></div>
+
+      <div class="fila"><strong>Marca</strong><span id="modal-marca"></span></div>
+      <div class="fila"><strong>Categoría</strong><span id="modal-categoria"></span></div>
+      <div class="fila"><strong>Precio</strong><span id="modal-precio"></span></div>
+      <div class="fila"><strong>Disponibilidad</strong><span id="modal-disponibilidad"></span></div>
+
+      <p class="descripcion" id="modal-descripcion"></p>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTOS = {{ productos_js|tojson }};
+
+    function abrirModal(id) {
+      const producto = PRODUCTOS.find(p => p.id === id);
+      if (!producto) return;
+
+      document.getElementById("modal-nombre").textContent = producto.nombre;
+      document.getElementById("modal-codigo").textContent = producto.codigo;
+      document.getElementById("modal-marca").textContent = producto.marca;
+      document.getElementById("modal-categoria").textContent = producto.categoria;
+      document.getElementById("modal-precio").textContent = "$" + Number(producto.precio).toFixed(2);
+      document.getElementById("modal-disponibilidad").textContent =
+        producto.disponibilidad === "disponible" ? "Disponible" :
+        producto.disponibilidad === "pocas" ? "Pocas piezas" : "Agotado";
+      document.getElementById("modal-descripcion").textContent =
+        producto.descripcion || "Sin descripción.";
+
+      document.getElementById("modal-fondo").classList.add("abierto");
+    }
+
+    function cerrarModal(event) {
+      document.getElementById("modal-fondo").classList.remove("abierto");
+    }
+
+    function filtrarCategoria(categoria, boton) {
+      document.querySelectorAll(".categoria").forEach(b => b.classList.remove("activa"));
+      boton.classList.add("activa");
+
+      document.querySelectorAll(".categoria-bloque").forEach(bloque => {
+        const coincide = !categoria || bloque.dataset.categoria === categoria;
+        bloque.style.display = coincide ? "block" : "none";
+      });
+    }
+
+    document.getElementById("busqueda").addEventListener("input", function () {
+      const texto = this.value.toLowerCase().trim();
+
+      document.querySelectorAll(".card").forEach(card => {
+        const contenido = (
+          card.dataset.nombre + " " +
+          card.dataset.marca + " " +
+          card.dataset.categoria
+        ).toLowerCase();
+
+        card.style.display = contenido.includes(texto) ? "flex" : "none";
+      });
+    });
+  </script>
+
+</body>
+</html>
