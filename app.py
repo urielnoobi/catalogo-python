@@ -1,15 +1,20 @@
 import os
+import json
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 import firebase_admin
-from firebase_admin import firestore
+from firebase_admin import credentials, firestore
 from flask import Flask, render_template
 
 if not firebase_admin._apps:
-    firebase_admin.initialize_app(
-        options={"projectId": os.getenv("GOOGLE_CLOUD_PROJECT", "techstock-e73ef")}
-    )
+    firebase_json = os.environ.get("FIREBASE_CREDENTIALS")
+
+    if not firebase_json:
+        raise RuntimeError("Falta la variable FIREBASE_CREDENTIALS en Render")
+
+    cred = credentials.Certificate(json.loads(firebase_json))
+    firebase_admin.initialize_app(cred)
 
 db = firestore.client()
 app = Flask(__name__)
