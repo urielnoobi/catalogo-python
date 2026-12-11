@@ -490,7 +490,9 @@
     }
 
     document.getElementById("busqueda").addEventListener("input", function () {
-      const texto = normalizar(this.value);
+      const palabras = normalizar(this.value)
+        .split(/\s+/)
+        .filter(Boolean);
 
       document.querySelectorAll(".card").forEach(card => {
         const contenido = normalizar(
@@ -501,7 +503,9 @@
           card.dataset.descripcion
         );
 
-        card.style.display = contenido.includes(texto) ? "flex" : "none";
+        const coincide = palabras.every(palabra => contenido.includes(palabra));
+
+        card.style.display = coincide ? "flex" : "none";
       });
 
       document.querySelectorAll(".categoria-bloque").forEach(bloque => {
